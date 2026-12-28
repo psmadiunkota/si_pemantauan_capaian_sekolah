@@ -124,6 +124,14 @@
                         <i class="fa-solid fa-user-tie"></i>
                         <span>Identitas Pengawas</span>
                     </button>
+                    <button onclick="openSchoolShareModal()" class="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap" title="Lihat atau bagikan tampilan khusus 1 sekolah">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span>Mode Sekolah</span>
+                    </button>
+                    <span id="cloud-status-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap" title="Status Sinkronisasi Online">
+                        <i class="fa-solid fa-cloud"></i>
+                        <span>Menghubungkan...</span>
+                    </span>
                 </nav>
             </div>
         </div>
@@ -501,72 +509,67 @@
     <!-- ==================== MODAL: IDENTITAS PENGAWAS ==================== -->
     <div id="supervisor-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden fade-in">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                        <i class="fa-solid fa-user-tie"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900">Identitas Pengawas Sekolah</h3>
-                </div>
-                <button onclick="closeModal('supervisor-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-blue-50/70">
+                <h3 class="text-base font-bold text-slate-900">Identitas Pengawas Sekolah</h3>
+                <button type="button" onclick="closeModal('supervisor-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <form id="supervisor-form" onsubmit="saveSupervisorIdentity(event)" class="p-6 space-y-4">
+            <form id="supervisor-form" onsubmit="saveSupervisor(event)" class="p-6 space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pengawas Sekolah <span class="text-red-500">*</span></label>
-                    <input type="text" id="supervisor-name" required placeholder="Contoh: Dr. H. Ahmad Fauzi, M.Pd" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pengawas Sekolah</label>
+                    <input type="text" id="supervisor-name" required placeholder="Contoh: Drs. H. Ahmad Fauzi, M.Pd" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">NIP (Opsional)</label>
-                    <input type="text" id="supervisor-nip" placeholder="Contoh: 19750101 200003 1 001" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">NIP</label>
+                    <input type="text" id="supervisor-nip" placeholder="Contoh: 19700101 199512 1 001" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Wilayah Binaan / Instansi (Opsional)</label>
-                    <input type="text" id="supervisor-region" placeholder="Contoh: Korwilcam Dinas Pendidikan" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Wilayah Binaan / Instansi</label>
+                    <input type="text" id="supervisor-region" placeholder="Contoh: Kec. Manguharjo, Kota Madiun" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="pt-2 flex justify-end gap-2">
                     <button type="button" onclick="closeModal('supervisor-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">Simpan Identitas</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">Simpan</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ==================== MODAL: TAMBAH/EDIT SEKOLAH ==================== -->
+    <!-- ==================== MODAL: TAMBAH / EDIT SEKOLAH ==================== -->
     <div id="school-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden fade-in">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-                <h3 id="school-modal-title" class="text-lg font-bold text-slate-900">Tambah Sekolah Baru</h3>
-                <button onclick="closeModal('school-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 id="school-modal-title" class="text-base font-bold text-slate-900">Tambah Sekolah Baru</h3>
+                <button type="button" onclick="closeModal('school-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <form id="school-form" onsubmit="saveSchool(event)" class="p-6 space-y-4">
                 <input type="hidden" id="school-id">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah <span class="text-red-500">*</span></label>
-                    <input type="text" id="school-name" required placeholder="Contoh: SDN Harapan Bangsa 01" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah *</label>
+                    <input type="text" id="school-name" required placeholder="Contoh: SD Negeri 01 Nusantara" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">NPSN <span class="text-red-500">*</span></label>
-                        <input type="text" id="school-npsn" required placeholder="Contoh: 20512345" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NPSN *</label>
+                        <input type="text" id="school-npsn" required placeholder="Contoh: 20501234" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Supervisi</label>
-                        <input type="date" id="school-date" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        <input type="date" id="school-date" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Sekolah</label>
-                    <input type="text" id="school-principal" placeholder="Contoh: Dr. Budi Santoso, M.Pd" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <input type="text" id="school-principal" placeholder="Contoh: Budi Santoso, S.Pd" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Umum Pengawas</label>
-                    <textarea id="school-note" rows="3" placeholder="Tuliskan rekomendasi atau catatan umum supervisi..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Umum / Kecamatan</label>
+                    <textarea id="school-note" rows="2" placeholder="Opsional..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="pt-2 flex justify-end gap-2">
                     <button type="button" onclick="closeModal('school-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
                     <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">Simpan Sekolah</button>
                 </div>
@@ -574,59 +577,53 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: PENILAIAN INDIKATOR SEKOLAH ==================== -->
+    <!-- ==================== MODAL: DETAIL / CATATAN PENILAIAN ==================== -->
     <div id="assessment-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
             <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div>
-                    <h3 id="assessment-school-name" class="text-lg font-bold text-slate-900">Penilaian Sekolah</h3>
-                    <p id="assessment-school-meta" class="text-xs text-slate-500 mt-0.5"></p>
+                    <h3 id="assessment-school-name" class="text-base font-bold text-slate-900">Detail Penilaian</h3>
+                    <p id="assessment-school-meta" class="text-xs text-slate-500 mt-0.5">-</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <div class="text-right hidden sm:block">
-                        <span class="text-xs text-slate-500 block">Ketercapaian</span>
-                        <span id="assessment-score-badge" class="text-lg font-bold text-blue-600">0%</span>
-                    </div>
-                    <button onclick="closeModal('assessment-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-200">
+                    <span id="assessment-score-badge" class="px-3 py-1 rounded-full text-sm font-bold bg-blue-100 text-blue-700">0%</span>
+                    <button type="button" onclick="closeModal('assessment-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
             </div>
-            <div class="p-6 overflow-y-auto flex-1 space-y-4" id="assessment-list">
+            <div id="assessment-list" class="p-6 overflow-y-auto space-y-3 flex-1 bg-slate-50/60">
                 <!-- Rendered by JS -->
             </div>
-            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <p class="text-xs text-slate-500"><i class="fa-solid fa-circle-info mr-1 text-blue-500"></i> Perubahan disimpan secara otomatis ke perangkat Anda.</p>
-                <div class="flex gap-2 w-full sm:w-auto">
-                    <button onclick="exportSingleSchoolPDF()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-file-pdf"></i> Cetak PDF
-                    </button>
-                    <button onclick="closeModal('assessment-modal')" class="flex-1 sm:flex-none px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">Selesai</button>
-                </div>
+            <div class="px-6 py-4 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="exportSingleSchoolPDF()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf"></i> Cetak PDF Sekolah Ini
+                </button>
+                <button type="button" onclick="closeModal('assessment-modal')" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white">Selesai</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== MODAL: TAMBAH/EDIT INDIKATOR ==================== -->
+    <!-- ==================== MODAL: TAMBAH / EDIT INDIKATOR ==================== -->
     <div id="indicator-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden fade-in">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-                <h3 id="indicator-modal-title" class="text-lg font-bold text-slate-900">Tambah Indikator Kegiatan</h3>
-                <button onclick="closeModal('indicator-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 id="indicator-modal-title" class="text-base font-bold text-slate-900">Tambah Indikator Kegiatan</h3>
+                <button type="button" onclick="closeModal('indicator-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <form id="indicator-form" onsubmit="saveIndicator(event)" class="p-6 space-y-4">
                 <input type="hidden" id="indicator-id">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kegiatan / Indikator <span class="text-red-500">*</span></label>
-                    <input type="text" id="indicator-title" required placeholder="Contoh: Penyusunan Kurikulum Satuan Pendidikan (KSP)" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kegiatan / Indikator *</label>
+                    <input type="text" id="indicator-title" required placeholder="Contoh: Penyusunan Kurikulum Operasional" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori / Deskripsi (Opsional)</label>
-                    <textarea id="indicator-desc" rows="2" placeholder="Contoh: Perencanaan & Administrasi Sekolah" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori / Keterangan</label>
+                    <textarea id="indicator-desc" rows="2" placeholder="Deskripsi singkat atau bukti dukung yang diharapkan..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="pt-2 flex justify-end gap-2">
                     <button type="button" onclick="closeModal('indicator-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
                     <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">Simpan Indikator</button>
                 </div>
@@ -634,55 +631,234 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: KONFIRMASI ==================== -->
-    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center fade-in">
-            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-4">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
-            <p id="confirm-message" class="text-sm text-slate-500 mt-2">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
-            <div class="flex justify-center gap-3 mt-6">
-                <button onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 border border-slate-200">Batal</button>
-                <button id="confirm-action-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm">Ya, Lanjutkan</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: MENU HAPUS SEKOLAH ==================== -->
+    <!-- ==================== MODAL: HAPUS SEKOLAH ==================== -->
     <div id="delete-school-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden fade-in">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-red-50/60">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-red-100 text-red-600 flex items-center justify-center">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Hapus Nama Sekolah</h3>
-                        <p class="text-xs text-slate-500">Pilih sekolah yang ingin dihapus dari daftar binaan</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('delete-school-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-red-50/70">
+                <h3 class="text-base font-bold text-red-900">Hapus Nama Sekolah</h3>
+                <button type="button" onclick="closeModal('delete-school-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div class="p-4 border-b border-slate-100">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="search-delete-school" oninput="renderDeleteSchoolList()" placeholder="Cari nama sekolah atau NPSN..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500">
-                </div>
+                <input type="text" id="search-delete-school" oninput="renderDeleteSchoolList()" placeholder="Cari nama sekolah atau NPSN..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none">
             </div>
-            <div id="delete-school-list" class="p-4 overflow-y-auto flex-1 space-y-2">
+            <div id="delete-school-list" class="p-4 overflow-y-auto space-y-2 flex-1">
                 <!-- Rendered by JS -->
             </div>
-            <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
-                <button type="button" onclick="closeModal('delete-school-modal')" class="px-5 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm">Tutup</button>
+            <div class="px-6 py-3 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closeModal('delete-school-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 border border-slate-200">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: KONFIRMASI ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden fade-in p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 id="confirm-title" class="text-base font-bold text-slate-900">Konfirmasi</h3>
+                <p id="confirm-message" class="text-sm text-slate-500 mt-1">Apakah Anda yakin ingin melanjutkan?</p>
+            </div>
+            <div class="flex justify-center gap-2 pt-2">
+                <button type="button" onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 border border-slate-200">Batal</button>
+                <button type="button" id="confirm-action-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: BAGIKAN / MODE SEKOLAH ==================== -->
+    <div id="share-school-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-emerald-50/70">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i class="fa-solid fa-share-nodes"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Mode Sekolah (Bagikan Dashboard)</h3>
+                        <p class="text-xs text-slate-500">Sekolah hanya dapat melihat dashboard miliknya sendiri</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('share-school-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Sekolah Binaan</label>
+                    <select id="share-school-select" onchange="updateShareLinkPreview()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white">
+                        <!-- Rendered by JS -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Link Khusus Sekolah (Read-Only)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="share-school-link" readonly class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 outline-none">
+                        <button type="button" onclick="copyShareLink()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-copy"></i> Salin
+                        </button>
+                    </div>
+                </div>
+                <div class="pt-2 flex flex-col sm:flex-row gap-2">
+                    <button type="button" onclick="previewSchoolMode()" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-eye"></i> Pratinjau Mode Sekolah
+                    </button>
+                    <button type="button" onclick="closeModal('share-school-modal')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 border border-slate-200">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== OVERLAY: MODE SEKOLAH (READ-ONLY) ==================== -->
+    <div id="school-portal-view" class="fixed inset-0 bg-slate-50 z-[55] hidden overflow-y-auto">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white shadow-lg">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/20 mb-2">
+                        <i class="fa-solid fa-lock"></i> Portal Monitoring Sekolah (Read-Only)
+                    </span>
+                    <h2 id="portal-school-name" class="text-2xl font-bold">-</h2>
+                    <p id="portal-school-meta" class="text-emerald-100 text-sm mt-1">-</p>
+                </div>
+                <button type="button" onclick="exitSchoolMode()" class="bg-white text-emerald-800 hover:bg-emerald-50 px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition self-start sm:self-auto flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Pengawas
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Capaian Indikator</p>
+                    <h3 id="portal-pct-ind" class="text-3xl font-bold text-slate-900 mt-1">0%</h3>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Verifikasi SPJ BOS</p>
+                    <h3 id="portal-spj-count" class="text-3xl font-bold text-teal-700 mt-1">0/12</h3>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Pengawas Pembina</p>
+                    <h3 id="portal-supervisor-name" class="text-base font-bold text-slate-900 mt-1">-</h3>
+                    <p id="portal-supervisor-nip" class="text-xs text-slate-500 mt-0.5">-</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200">
+                    <h3 class="text-base font-bold text-slate-900">Rincian Ketercapaian Indikator Kegiatan</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-5 py-3 w-12 text-center">No</th>
+                                <th class="px-5 py-3">Indikator / Kegiatan</th>
+                                <th class="px-5 py-3 text-center w-36">Status</th>
+                                <th class="px-5 py-3">Catatan Pengawas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="portal-indicators-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <h3 class="text-base font-bold text-slate-900 mb-3">Status Verifikasi SPJ BOS (12 Bulan)</h3>
+                <div id="portal-spj-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
             </div>
         </div>
     </div>
 
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'si-pemantauan-default';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let firestoreDocRef = null;
+        let isApplyingRemote = false;
+
+        function setCloudStatus(text, styleClass) {
+            const badge = document.getElementById('cloud-status-badge');
+            if (!badge) return;
+            badge.className = `hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border whitespace-nowrap ${styleClass}`;
+            badge.innerHTML = `<i class="fa-solid fa-cloud"></i><span>${text}</span>`;
+        }
+
+        async function initFirebaseSync() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    setCloudStatus('Mode Lokal', 'bg-slate-100 text-slate-600 border-slate-200');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                // Path sesuai aturan: /artifacts/{appId}/public/data/{collectionName}/{documentId}
+                firestoreDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'si_pemantauan', 'main_state');
+
+                onSnapshot(firestoreDocRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        const remote = snapshot.data();
+                        if (remote && Array.isArray(remote.indicators) && Array.isArray(remote.schools)) {
+                            isApplyingRemote = true;
+                            window.applyRemoteState(remote);
+                            isApplyingRemote = false;
+                            setCloudStatus('Online Tersinkron', 'bg-emerald-50 text-emerald-700 border-emerald-200');
+                        }
+                    } else {
+                        // Simpan data awal ke cloud jika belum ada
+                        window.pushStateToCloud();
+                    }
+                }, (error) => {
+                    console.error('Firestore snapshot error:', error);
+                    setCloudStatus('Gagal Sinkron', 'bg-red-50 text-red-700 border-red-200');
+                });
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setCloudStatus('Mode Offline', 'bg-amber-50 text-amber-700 border-amber-200');
+            }
+        }
+
+        window.pushStateToCloud = async function() {
+            if (!firestoreDocRef || !currentUser || isApplyingRemote) return;
+            try {
+                const payload = window.getAppDataSnapshot();
+                await setDoc(firestoreDocRef, {
+                    ...payload,
+                    updatedAt: new Date().toISOString()
+                });
+                setCloudStatus('Online Tersinkron', 'bg-emerald-50 text-emerald-700 border-emerald-200');
+            } catch (err) {
+                console.error('Firestore save error:', err);
+                setCloudStatus('Gagal Simpan Cloud', 'bg-red-50 text-red-700 border-red-200');
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initFirebaseSync();
+        });
+    </script>
 
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
     <script>
@@ -775,69 +951,73 @@
 
         function saveData() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            if (typeof window.pushStateToCloud === 'function') {
+                window.pushStateToCloud();
+            }
         }
 
-        // Pastikan setiap sekolah memiliki entri penilaian untuk semua indikator & SPJ BOS 12 bulan
         function syncAssessments() {
+            if (!Array.isArray(appData.schools)) appData.schools = [];
+            if (!Array.isArray(appData.indicators)) appData.indicators = [];
             appData.schools.forEach(school => {
-                if (!school.assessments) school.assessments = {};
+                if (!school.assessments || typeof school.assessments !== 'object') {
+                    school.assessments = {};
+                }
                 appData.indicators.forEach(ind => {
                     if (!school.assessments[ind.id]) {
                         school.assessments[ind.id] = { status: 0, note: '' };
                     }
                 });
-                if (!school.spjBos) school.spjBos = {};
+                if (!school.spjBos || typeof school.spjBos !== 'object') {
+                    school.spjBos = {};
+                }
                 for (let m = 1; m <= 12; m++) {
-                    if (typeof school.spjBos[m] !== 'boolean') {
-                        school.spjBos[m] = false;
-                    }
+                    const val = school.spjBos[m] !== undefined ? school.spjBos[m] : school.spjBos[String(m)];
+                    school.spjBos[m] = (val === true || val === 'true' || val === 1);
                 }
             });
         }
 
-        // Hitung persentase verifikasi SPJ BOS (12 bulan)
-        function calculateSpjProgress(school) {
-            return Math.round((countSpjVerified(school) / 12) * 100);
+        function calculateSchoolProgress(school) {
+            if (!appData.indicators || appData.indicators.length === 0) return 0;
+            let total = 0;
+            appData.indicators.forEach(ind => {
+                const entry = school.assessments && school.assessments[ind.id];
+                total += entry ? (Number(entry.status) || 0) : 0;
+            });
+            return Math.round(total / appData.indicators.length);
         }
 
         function countSpjVerified(school) {
             if (!school || !school.spjBos) return 0;
-            let checked = 0;
+            let count = 0;
             for (let m = 1; m <= 12; m++) {
                 const val = school.spjBos[m] !== undefined ? school.spjBos[m] : school.spjBos[String(m)];
-                if (val === true || val === 'true' || val === 1) checked++;
+                if (val === true || val === 'true' || val === 1) count++;
             }
-            return checked;
+            return count;
         }
 
-        // Hitung persentase ketercapaian sekolah
-        function calculateSchoolProgress(school) {
-            if (!appData.indicators.length) return 0;
-            let totalScore = 0;
-            appData.indicators.forEach(ind => {
-                const entry = school.assessments && school.assessments[ind.id];
-                totalScore += entry ? Number(entry.status || 0) : 0;
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600');
             });
-            return Math.round(totalScore / appData.indicators.length);
-        }
 
-        function getStatusBadge(pct) {
-            if (pct === 100) return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check"></i> Tuntas</span>`;
-            if (pct >= 80) return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-circle-check"></i> Baik</span>`;
-            if (pct >= 50) return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><i class="fa-solid fa-spinner"></i> Sebagian</span>`;
-            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200"><i class="fa-solid fa-clock"></i> Perlu Pembinaan</span>`;
-        }
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
 
-        function getBarColor(pct) {
-            if (pct >= 80) return 'bg-emerald-500';
-            if (pct >= 50) return 'bg-amber-500';
-            return 'bg-red-500';
-        }
+            const navBtn = document.getElementById('nav-' + tabId);
+            if (navBtn) {
+                navBtn.classList.add('tab-active');
+                navBtn.classList.remove('text-slate-600');
+            }
 
-        function getPctBadgeClass(pct) {
-            if (pct >= 80) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-            if (pct >= 50) return 'bg-amber-50 text-amber-700 border-amber-200';
-            return 'bg-red-50 text-red-700 border-red-200';
+            if (tabId === 'dashboard') renderDashboard();
+            else if (tabId === 'schools') renderSchoolsList();
+            else if (tabId === 'spj') renderSpjMatrix();
+            else if (tabId === 'indicators') renderIndicatorsTable();
         }
 
         function renderAll() {
@@ -847,173 +1027,150 @@
             renderIndicatorsTable();
         }
 
-        // ---------- NAVIGATION ----------
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('tab-active');
-                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
-            });
-            const activeBtn = document.getElementById(`nav-${tabId}`);
-            activeBtn.classList.add('tab-active');
-            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
-
-            if (tabId === 'dashboard') {
-                renderDashboard();
-            }
-        }
-
-        // ---------- RENDER DASHBOARD ----------
         function renderDashboard() {
-            // Render Identitas Pengawas di Dashboard
             const sup = appData.supervisor || {};
-            const elName = document.getElementById('dash-supervisor-name');
-            const elNip = document.getElementById('dash-supervisor-nip');
-            const elRegion = document.getElementById('dash-supervisor-region');
-            if (elName) elName.textContent = sup.name ? sup.name : 'Pengawas: Belum diatur';
-            if (elNip) elNip.textContent = sup.nip ? `NIP: ${sup.nip}` : 'NIP: -';
-            if (elRegion) elRegion.textContent = sup.region ? sup.region : 'Wilayah: -';
+            const nameEl = document.getElementById('dash-supervisor-name');
+            const nipEl = document.getElementById('dash-supervisor-nip');
+            const regEl = document.getElementById('dash-supervisor-region');
+            if (nameEl) nameEl.textContent = sup.name || 'Belum diatur';
+            if (nipEl) nipEl.textContent = sup.nip ? `NIP: ${sup.nip}` : 'NIP: -';
+            if (regEl) regEl.textContent = sup.region ? `Wilayah: ${sup.region}` : 'Wilayah: -';
 
             const totalSchools = appData.schools.length;
             const totalIndicators = appData.indicators.length;
-            
             let sumPct = 0;
             let completedCount = 0;
-            let statusCounts = { done: 0, process: 0, notStarted: 0 };
 
-            const rankedSchools = appData.schools.map(s => {
+            const ranked = appData.schools.map(s => {
                 const pct = calculateSchoolProgress(s);
                 sumPct += pct;
                 if (pct === 100) completedCount++;
-
-                appData.indicators.forEach(ind => {
-                    const st = s.assessments?.[ind.id]?.status ?? 0;
-                    if (st === 100) statusCounts.done++;
-                    else if (st === 50) statusCounts.process++;
-                    else statusCounts.notStarted++;
-                });
-
-                return { ...s, pct };
+                return { school: s, pct };
             }).sort((a, b) => b.pct - a.pct);
 
-            const avgPct = totalSchools ? Math.round(sumPct / totalSchools) : 0;
+            const avgPct = totalSchools > 0 ? Math.round(sumPct / totalSchools) : 0;
 
-            document.getElementById('metric-total-schools').textContent = totalSchools;
-            document.getElementById('metric-avg-progress').textContent = `${avgPct}%`;
-            document.getElementById('metric-completed-schools').textContent = completedCount;
-            document.getElementById('metric-total-indicators').textContent = totalIndicators;
+            const mTotal = document.getElementById('metric-total-schools');
+            const mAvg = document.getElementById('metric-avg-progress');
+            const mDone = document.getElementById('metric-completed-schools');
+            const mInd = document.getElementById('metric-total-indicators');
+            if (mTotal) mTotal.textContent = totalSchools;
+            if (mAvg) mAvg.textContent = `${avgPct}%`;
+            if (mDone) mDone.textContent = completedCount;
+            if (mInd) mInd.textContent = totalIndicators;
 
-            // Ranking Table
             const tbody = document.getElementById('dashboard-ranking-body');
-            if (!rankedSchools.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Belum ada data sekolah. Silakan tambah sekolah terlebih dahulu.</td></tr>`;
-            } else {
-                tbody.innerHTML = rankedSchools.map((s, idx) => `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="px-5 py-3.5 text-center font-semibold text-slate-500">${idx + 1}</td>
-                        <td class="px-5 py-3.5">
-                            <div class="font-semibold text-slate-900">${escapeHtml(s.name)}</div>
-                            <div class="text-xs text-slate-500">NPSN: ${escapeHtml(s.npsn)}</div>
-                        </td>
-                        <td class="px-5 py-3.5 text-slate-700">${escapeHtml(s.principal || '-')}</td>
-                        <td class="px-5 py-3.5 text-slate-600 text-xs">${s.date ? formatDateID(s.date) : '-'}</td>
-                        <td class="px-5 py-3.5">
-                            <div class="flex items-center gap-2.5">
-                                <div class="flex-1 bg-slate-200 rounded-full h-2.5 overflow-hidden">
-                                    <div class="${getBarColor(s.pct)} h-full rounded-full transition-all duration-500" style="width: ${s.pct}%"></div>
-                                </div>
-                                <span class="text-xs font-bold text-slate-700 w-9 text-right">${s.pct}%</span>
-                            </div>
-                        </td>
-                        <td class="px-5 py-3.5 text-center">${getStatusBadge(s.pct)}</td>
-                        <td class="px-5 py-3.5 text-right">
-                            <div class="inline-flex items-center gap-1">
-                                <button onclick="openAssessmentModal('${s.id}')" class="text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
-                                    Nilai / Detail
-                                </button>
-                                <button onclick="confirmDeleteSchool('${s.id}')" title="Hapus Sekolah" class="text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg text-xs transition">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `).join('');
+            if (tbody) {
+                if (!ranked.length) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Belum ada data sekolah.</td></tr>`;
+                } else {
+                    tbody.innerHTML = ranked.map((item, idx) => {
+                        const s = item.school;
+                        const pct = item.pct;
+                        const badge = pct === 100
+                            ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Tuntas</span>`
+                            : (pct >= 50
+                                ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Proses</span>`
+                                : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">Belum Optimal</span>`);
+                        const barColor = pct === 100 ? 'bg-emerald-500' : (pct >= 50 ? 'bg-amber-500' : 'bg-red-500');
+                        return `
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="px-5 py-3.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+                                <td class="px-5 py-3.5">
+                                    <div class="font-semibold text-slate-900">${escapeHtml(s.name)}</div>
+                                    <div class="text-xs text-slate-500">NPSN: ${escapeHtml(s.npsn)}</div>
+                                </td>
+                                <td class="px-5 py-3.5 text-slate-600">${escapeHtml(s.principal || '-')}</td>
+                                <td class="px-5 py-3.5 text-slate-600 text-xs">${s.date ? formatDateID(s.date) : '-'}</td>
+                                <td class="px-5 py-3.5">
+                                    <div class="flex items-center gap-2">
+                                        <div class="flex-1 bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                            <div class="${barColor} h-2.5 rounded-full transition-all" style="width:${pct}%"></div>
+                                        </div>
+                                        <span class="text-xs font-bold text-slate-700 w-9 text-right">${pct}%</span>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3.5 text-center">${badge}</td>
+                                <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                    <button onclick="openAssessmentModal('${s.id}')" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Detail / Catatan"><i class="fa-solid fa-eye"></i></button>
+                                    <button onclick="confirmDeleteSchool('${s.id}')" class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus Sekolah"><i class="fa-solid fa-trash-can"></i></button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
             }
 
-            renderCharts(rankedSchools, statusCounts);
+            renderCharts();
         }
 
-        function renderCharts(rankedSchools, statusCounts) {
+        function renderCharts() {
+            if (typeof Chart === 'undefined') return;
+            const labels = appData.schools.map(s => s.name);
+            const pctData = appData.schools.map(s => calculateSchoolProgress(s));
+
             const barCtx = document.getElementById('barChart');
-            const doughnutCtx = document.getElementById('doughnutChart');
-            const spjCtx = document.getElementById('spjBarChart');
-            if (!barCtx || !doughnutCtx || typeof Chart === 'undefined') return;
-
-            if (barChartInstance) barChartInstance.destroy();
-            if (doughnutChartInstance) doughnutChartInstance.destroy();
-            if (spjBarChartInstance) spjBarChartInstance.destroy();
-
-            barChartInstance = new Chart(barCtx, {
-                type: 'bar',
-                data: {
-                    labels: rankedSchools.map(s => s.name),
-                    datasets: [{
-                        label: 'Ketercapaian (%)',
-                        data: rankedSchools.map(s => s.pct),
-                        backgroundColor: rankedSchools.map(s =>
-                            s.pct >= 80 ? '#10b981' : (s.pct >= 50 ? '#f59e0b' : '#ef4444')
-                        ),
-                        borderRadius: 8,
-                        maxBarThickness: 48
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+            if (barCtx) {
+                if (barChartInstance) barChartInstance.destroy();
+                barChartInstance = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Ketercapaian (%)',
+                            data: pctData,
+                            backgroundColor: '#2563eb',
+                            borderRadius: 8,
+                            maxBarThickness: 48
+                        }]
                     },
-                    plugins: { legend: { display: false } }
-                }
-            });
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, max: 100 } },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
 
-            doughnutChartInstance = new Chart(doughnutCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Selesai (100%)', 'Proses (50%)', 'Belum (0%)'],
-                    datasets: [{
-                        data: [statusCounts.done, statusCounts.process, statusCounts.notStarted],
-                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom' } },
-                    cutout: '65%'
-                }
-            });
+            const doughnutCtx = document.getElementById('doughnutChart');
+            if (doughnutCtx) {
+                let done = 0, proc = 0, todo = 0;
+                appData.schools.forEach(s => {
+                    appData.indicators.forEach(ind => {
+                        const st = s.assessments?.[ind.id]?.status || 0;
+                        if (st === 100) done++;
+                        else if (st === 50) proc++;
+                        else todo++;
+                    });
+                });
+                if (doughnutChartInstance) doughnutChartInstance.destroy();
+                doughnutChartInstance = new Chart(doughnutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Selesai', 'Proses', 'Belum'],
+                        datasets: [{
+                            data: [done, proc, todo],
+                            backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+            }
 
+            const spjCtx = document.getElementById('spjBarChart');
             if (spjCtx) {
-                const spjSorted = appData.schools.map(s => ({
-                    name: s.name,
-                    pct: calculateSpjProgress(s),
-                    count: countSpjVerified(s)
-                })).sort((a, b) => b.count - a.count);
-
+                const spjCounts = appData.schools.map(s => countSpjVerified(s));
+                if (spjBarChartInstance) spjBarChartInstance.destroy();
                 spjBarChartInstance = new Chart(spjCtx, {
                     type: 'bar',
                     data: {
-                        labels: spjSorted.map(s => s.name),
+                        labels,
                         datasets: [{
                             label: 'Bulan Terverifikasi',
-                            data: spjSorted.map(s => s.count),
-                            backgroundColor: spjSorted.map(s =>
-                                s.count === 12 ? '#0d9488' : (s.count >= 6 ? '#0284c7' : '#f59e0b')
-                            ),
+                            data: spjCounts,
+                            backgroundColor: '#0d9488',
                             borderRadius: 8,
                             maxBarThickness: 48
                         }]
@@ -1024,267 +1181,69 @@
                         scales: {
                             y: {
                                 beginAtZero: true,
-                                min: 0,
                                 max: 12,
-                                ticks: {
-                                    stepSize: 1,
-                                    callback: v => v === 0 ? '0' : `${v}`
-                                },
-                                title: {
-                                    display: true,
-                                    text: 'Jumlah Bulan (1–12)'
-                                }
+                                ticks: { stepSize: 1 }
                             }
                         },
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                callbacks: {
-                                    label: (ctx) => {
-                                        const item = spjSorted[ctx.dataIndex];
-                                        return `Terverifikasi: ${item.count}/12 bulan (${item.pct}%)`;
-                                    }
-                                }
-                            }
-                        }
+                        plugins: { legend: { display: false } }
                     }
                 });
             }
         }
 
-        // ---------- VERIFIKASI SPJ BOS (MATRIKS 12 BULAN) ----------
-        function renderSpjMatrix() {
-            const query = (document.getElementById('search-spj')?.value || '').toLowerCase();
-            const thead = document.getElementById('spj-matrix-head');
-            const tbody = document.getElementById('spj-matrix-body');
-            if (!thead || !tbody) return;
-
-            const filtered = appData.schools.filter(s =>
-                s.name.toLowerCase().includes(query) ||
-                (s.npsn || '').toLowerCase().includes(query) ||
-                (s.principal || '').toLowerCase().includes(query)
-            );
-
-            const monthHeaders = SPJ_MONTHS.map(m => {
-                const allChecked = filtered.length > 0 && filtered.every(s => s.spjBos?.[m.num] === true);
-                return `
-                    <th class="px-2 py-3 text-center min-w-[68px] align-bottom border-l border-slate-200">
-                        <div class="flex flex-col items-center gap-1">
-                            <span class="text-xs font-bold text-slate-700" title="${m.full}">${m.short}</span>
-                            <button type="button" onclick="toggleSpjMonthAll(${m.num}, ${!allChecked})" title="${allChecked ? 'Batal semua bulan ' + m.full : 'Centang semua bulan ' + m.full}" class="text-[10px] font-semibold px-1.5 py-0.5 rounded border transition ${allChecked ? 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100' : 'bg-white text-slate-400 border-slate-200 hover:bg-teal-50 hover:text-teal-600'}">
-                                <i class="fa-solid ${allChecked ? 'fa-square-check' : 'fa-check-double'}"></i>
-                            </button>
-                        </div>
-                    </th>
-                `;
-            }).join('');
-
-            thead.innerHTML = `
-                <tr>
-                    <th class="px-3 py-3 text-center w-12 sticky left-0 z-20 bg-slate-50 border-r border-slate-200">No</th>
-                    <th class="px-4 py-3 min-w-[200px] sticky left-12 z-20 bg-slate-50 border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">Sekolah & NPSN</th>
-                    ${monthHeaders}
-                    <th class="px-3 py-3 text-center min-w-[90px] border-l border-slate-200">Bulan</th>
-                    <th class="px-3 py-3 text-center min-w-[90px] border-l border-slate-200">Capaian</th>
-                    <th class="px-3 py-3 text-center min-w-[90px] border-l border-slate-200">Aksi</th>
-                </tr>
-            `;
-
-            if (!filtered.length) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="17" class="px-5 py-12 text-center text-slate-400">
-                            <i class="fa-solid fa-receipt text-4xl mb-3 text-slate-300"></i>
-                            <p class="font-medium text-slate-600">Tidak ada data sekolah ditemukan</p>
-                            <p class="text-xs mt-1">Tambahkan sekolah di menu "Penilaian Sekolah" terlebih dahulu.</p>
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map((s, sIdx) => {
-                const count = countSpjVerified(s);
-                const pct = calculateSpjProgress(s);
-                const allRowChecked = count === 12;
-
-                const checkboxesHtml = SPJ_MONTHS.map(m => {
-                    const rawVal = s.spjBos ? (s.spjBos[m.num] !== undefined ? s.spjBos[m.num] : s.spjBos[String(m.num)]) : false;
-                    const isChecked = rawVal === true || rawVal === 'true' || rawVal === 1;
-                    return `
-                        <td class="px-2 py-3 text-center border-l border-slate-100">
-                            <label class="inline-flex items-center justify-center p-1 rounded-lg cursor-pointer hover:bg-teal-50 transition" title="${escapeHtml(s.name)} - ${m.full}">
-                                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSpjMonth('${s.id}', ${m.num}, this.checked)" class="w-5 h-5 rounded border-slate-300 text-teal-600 focus:ring-2 focus:ring-teal-500 cursor-pointer accent-teal-600">
-                            </label>
-                        </td>
-                    `;
-                }).join('');
-
-                return `
-                    <tr class="hover:bg-slate-50/90 transition group">
-                        <td class="px-3 py-3 text-center font-semibold text-slate-500 sticky left-0 z-10 bg-white group-hover:bg-slate-50 border-r border-slate-100">${sIdx + 1}</td>
-                        <td class="px-4 py-3 sticky left-12 z-10 bg-white group-hover:bg-slate-50 border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
-                            <div class="font-bold text-slate-900 leading-tight">${escapeHtml(s.name)}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">NPSN: ${escapeHtml(s.npsn)}</div>
-                        </td>
-                        ${checkboxesHtml}
-                        <td class="px-3 py-3 text-center font-semibold text-slate-700 border-l border-slate-100">${count}/12</td>
-                        <td class="px-3 py-3 text-center border-l border-slate-100">
-                            <span class="inline-flex items-center justify-center min-w-[52px] px-2 py-1 rounded-full text-xs font-bold border ${getPctBadgeClass(pct)}">${pct}%</span>
-                        </td>
-                        <td class="px-3 py-3 text-center border-l border-slate-100">
-                            <button type="button" onclick="toggleSpjRowAll('${s.id}', ${!allRowChecked})" title="${allRowChecked ? 'Kosongkan semua bulan' : 'Verifikasi semua 12 bulan'}" class="p-1.5 rounded-lg text-xs transition ${allRowChecked ? 'text-teal-600 hover:bg-teal-50' : 'text-slate-500 hover:text-teal-600 hover:bg-teal-50'}">
-                                <i class="fa-solid fa-check-double"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function toggleSpjMonth(schoolId, monthNum, isChecked) {
-            const school = appData.schools.find(s => s.id === schoolId);
-            if (!school) return;
-            if (!school.spjBos) school.spjBos = {};
-            school.spjBos[monthNum] = Boolean(isChecked);
-            saveData();
-            renderSpjMatrix();
-            renderDashboard();
-            const mName = SPJ_MONTHS.find(m => m.num === monthNum)?.full || monthNum;
-            showToast(`${school.name}: SPJ BOS ${mName} ${isChecked ? 'terverifikasi' : 'dibatalkan'}.`, 'success');
-        }
-
-        function toggleSpjRowAll(schoolId, targetChecked) {
-            const school = appData.schools.find(s => s.id === schoolId);
-            if (!school) return;
-            if (!school.spjBos) school.spjBos = {};
-            for (let m = 1; m <= 12; m++) {
-                school.spjBos[m] = Boolean(targetChecked);
-            }
-            saveData();
-            renderSpjMatrix();
-            renderDashboard();
-            showToast(`${school.name}: semua bulan SPJ BOS ${targetChecked ? 'terverifikasi (100%)' : 'dikosongkan (0%)'}.`, 'success');
-        }
-
-        function toggleSpjMonthAll(monthNum, targetChecked) {
-            const query = (document.getElementById('search-spj')?.value || '').toLowerCase();
-            const targetSchools = appData.schools.filter(s =>
-                s.name.toLowerCase().includes(query) ||
-                (s.npsn || '').toLowerCase().includes(query) ||
-                (s.principal || '').toLowerCase().includes(query)
-            );
-            targetSchools.forEach(school => {
-                if (!school.spjBos) school.spjBos = {};
-                school.spjBos[monthNum] = Boolean(targetChecked);
-            });
-            saveData();
-            renderSpjMatrix();
-            renderDashboard();
-            const mName = SPJ_MONTHS.find(m => m.num === monthNum)?.full || monthNum;
-            showToast(`SPJ BOS bulan ${mName}: ${targetChecked ? 'semua sekolah dicentang' : 'centang dibatalkan'}.`, 'success');
-        }
-
-        // ---------- SCHOOLS CRUD & ASSESSMENT (MATRIX CHECKLIST) ----------
         function renderSchoolsList() {
-            const query = (document.getElementById('search-school')?.value || '').toLowerCase();
             const thead = document.getElementById('schools-matrix-head');
             const tbody = document.getElementById('schools-matrix-body');
             if (!thead || !tbody) return;
 
+            const query = (document.getElementById('search-school')?.value || '').toLowerCase();
             const filtered = appData.schools.filter(s =>
                 s.name.toLowerCase().includes(query) ||
                 (s.npsn || '').toLowerCase().includes(query) ||
                 (s.principal || '').toLowerCase().includes(query)
             );
 
-            // Render Header
-            const indicatorHeaders = appData.indicators.map((ind, idx) => {
-                const allChecked = filtered.length > 0 && filtered.every(s => (s.assessments?.[ind.id]?.status || 0) === 100);
-                return `
-                    <th class="px-3 py-3 text-center min-w-[140px] max-w-[180px] align-bottom border-l border-slate-200">
-                        <div class="flex flex-col items-center gap-1.5">
-                            <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Indikator ${idx + 1}</span>
-                            <span class="text-[11px] font-semibold text-slate-700 normal-case leading-snug line-clamp-2" title="${escapeHtml(ind.title)}">${escapeHtml(ind.title)}</span>
-                            <button type="button" onclick="toggleColumnAll('${ind.id}', ${!allChecked})" title="${allChecked ? 'Hapus semua centang kolom ini' : 'Centang semua sekolah pada indikator ini'}" class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded border transition ${allChecked ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-white text-slate-500 border-slate-200 hover:bg-blue-50 hover:text-blue-600'}">
-                                <i class="fa-solid ${allChecked ? 'fa-square-check' : 'fa-check-double'}"></i>
-                                ${allChecked ? 'Batal Semua' : 'Semua'}
-                            </button>
-                        </div>
-                    </th>
-                `;
-            }).join('');
-
             thead.innerHTML = `
                 <tr>
-                    <th class="px-3 py-3 text-center w-12 sticky left-0 z-20 bg-slate-50 border-r border-slate-200">No</th>
-                    <th class="px-4 py-3 min-w-[210px] sticky left-12 z-20 bg-slate-50 border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">Sekolah & NPSN</th>
-                    ${indicatorHeaders}
-                    <th class="px-3 py-3 text-center min-w-[100px] border-l border-slate-200">Capaian</th>
-                    <th class="px-3 py-3 text-center min-w-[125px] border-l border-slate-200">Status</th>
-                    <th class="px-3 py-3 text-center min-w-[155px] border-l border-slate-200">Aksi</th>
+                    <th class="px-4 py-3 text-center w-12">No</th>
+                    <th class="px-4 py-3 min-w-[200px]">Nama Sekolah / NPSN</th>
+                    ${appData.indicators.map((ind, idx) => `
+                        <th class="px-3 py-3 text-center min-w-[110px]">
+                            <div class="text-[11px] font-bold text-slate-700 leading-tight" title="${escapeHtml(ind.title)}">${idx + 1}. ${escapeHtml(ind.title.slice(0, 22))}${ind.title.length > 22 ? '…' : ''}</div>
+                        </th>
+                    `).join('')}
+                    <th class="px-4 py-3 text-center w-24">Capaian</th>
+                    <th class="px-4 py-3 text-center w-36">Aksi</th>
                 </tr>
             `;
 
-            // Render Body
             if (!filtered.length) {
-                const colSpan = 5 + appData.indicators.length;
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="${colSpan}" class="px-5 py-12 text-center text-slate-400">
-                            <i class="fa-solid fa-school text-4xl mb-3 text-slate-300"></i>
-                            <p class="font-medium text-slate-600">Tidak ada data sekolah ditemukan</p>
-                            <p class="text-xs mt-1">Klik tombol "Tambah Sekolah Baru" atau "Import Excel" untuk menambahkan sekolah.</p>
-                        </td>
-                    </tr>
-                `;
+                tbody.innerHTML = `<tr><td colspan="${appData.indicators.length + 4}" class="px-5 py-8 text-center text-slate-400">Tidak ada data sekolah yang sesuai.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = filtered.map((s, sIdx) => {
+            tbody.innerHTML = filtered.map((s, idx) => {
                 const pct = calculateSchoolProgress(s);
-                const allRowChecked = appData.indicators.length > 0 && appData.indicators.every(ind => (s.assessments?.[ind.id]?.status || 0) === 100);
-
-                const checkboxesHtml = appData.indicators.map(ind => {
-                    const isChecked = (s.assessments?.[ind.id]?.status || 0) === 100;
-                    return `
-                        <td class="px-3 py-3 text-center border-l border-slate-100">
-                            <label class="inline-flex items-center justify-center p-1.5 rounded-lg cursor-pointer hover:bg-blue-50 transition" title="${escapeHtml(s.name)} - ${escapeHtml(ind.title)}">
-                                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSchoolIndicator('${s.id}', '${ind.id}', this.checked)" class="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer accent-blue-600">
-                            </label>
-                        </td>
-                    `;
-                }).join('');
-
                 return `
-                    <tr class="hover:bg-slate-50/90 transition group">
-                        <td class="px-3 py-3 text-center font-semibold text-slate-500 sticky left-0 z-10 bg-white group-hover:bg-slate-50 border-r border-slate-100">${sIdx + 1}</td>
-                        <td class="px-4 py-3 sticky left-12 z-10 bg-white group-hover:bg-slate-50 border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
-                            <div class="font-bold text-slate-900 leading-tight">${escapeHtml(s.name)}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">NPSN: ${escapeHtml(s.npsn)}</div>
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-3 text-center font-semibold text-slate-500">${idx + 1}</td>
+                        <td class="px-4 py-3">
+                            <div class="font-semibold text-slate-900">${escapeHtml(s.name)}</div>
+                            <div class="text-xs text-slate-500">NPSN: ${escapeHtml(s.npsn)}</div>
                         </td>
-                        ${checkboxesHtml}
-                        <td class="px-3 py-3 text-center border-l border-slate-100">
-                            <span class="inline-flex items-center justify-center min-w-[56px] px-2.5 py-1 rounded-full text-xs font-bold border ${getPctBadgeClass(pct)}">${pct}%</span>
-                        </td>
-                        <td class="px-3 py-3 text-center border-l border-slate-100">
-                            ${getStatusBadge(pct)}
-                        </td>
-                        <td class="px-3 py-3 text-center border-l border-slate-100">
-                            <div class="inline-flex items-center justify-center gap-1">
-                                <button type="button" onclick="toggleRowAll('${s.id}', ${!allRowChecked})" title="${allRowChecked ? 'Kosongkan semua indikator' : 'Centang semua indikator'}" class="p-1.5 rounded-lg text-xs transition ${allRowChecked ? 'text-emerald-600 hover:bg-emerald-50' : 'text-slate-500 hover:text-emerald-600 hover:bg-emerald-50'}">
-                                    <i class="fa-solid fa-check-double"></i>
-                                </button>
-                                <button type="button" onclick="openAssessmentModal('${s.id}')" title="Detail / Catatan Penilaian" class="p-1.5 rounded-lg text-xs text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition">
-                                    <i class="fa-solid fa-clipboard-list"></i>
-                                </button>
-                                <button type="button" onclick="openSchoolModal('${s.id}')" title="Edit Data Sekolah" class="p-1.5 rounded-lg text-xs text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition">
-                                    <i class="fa-solid fa-pen"></i>
-                                </button>
-                                <button type="button" onclick="confirmDeleteSchool('${s.id}')" title="Hapus Sekolah" class="p-1.5 rounded-lg text-xs text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </div>
+                        ${appData.indicators.map(ind => {
+                            const checked = (s.assessments?.[ind.id]?.status || 0) === 100;
+                            return `
+                                <td class="px-3 py-3 text-center">
+                                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSchoolIndicator('${s.id}', '${ind.id}', this.checked)" class="w-5 h-5 accent-blue-600 rounded cursor-pointer">
+                                </td>
+                            `;
+                        }).join('')}
+                        <td class="px-4 py-3 text-center font-bold text-blue-700">${pct}%</td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            <button onclick="openAssessmentModal('${s.id}')" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg" title="Catatan / Detail"><i class="fa-solid fa-note-sticky"></i></button>
+                            <button onclick="openSchoolModal('${s.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg" title="Edit Sekolah"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="confirmDeleteSchool('${s.id}')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg" title="Hapus Sekolah"><i class="fa-solid fa-trash-can"></i></button>
                         </td>
                     </tr>
                 `;
@@ -1299,54 +1258,109 @@
             school.assessments[indId].status = isChecked ? 100 : 0;
             saveData();
             renderAll();
-            showToast(`${school.name}: indikator ${isChecked ? 'ditandai tercapai' : 'dibatalkan'}.`, 'success');
         }
 
-        function toggleRowAll(schoolId, targetChecked) {
-            const school = appData.schools.find(s => s.id === schoolId);
-            if (!school) return;
-            if (!school.assessments) school.assessments = {};
-            appData.indicators.forEach(ind => {
-                if (!school.assessments[ind.id]) school.assessments[ind.id] = { status: 0, note: '' };
-                school.assessments[ind.id].status = targetChecked ? 100 : 0;
-            });
-            saveData();
-            renderAll();
-            showToast(`${school.name}: semua indikator ${targetChecked ? 'ditandai tercapai' : 'dibatalkan'}.`, 'success');
-        }
+        function renderSpjMatrix() {
+            const thead = document.getElementById('spj-matrix-head');
+            const tbody = document.getElementById('spj-matrix-body');
+            if (!thead || !tbody) return;
 
-        function toggleColumnAll(indId, targetChecked) {
-            const query = (document.getElementById('search-school')?.value || '').toLowerCase();
-            const targetSchools = appData.schools.filter(s =>
+            const query = (document.getElementById('search-spj')?.value || '').toLowerCase();
+            const filtered = appData.schools.filter(s =>
                 s.name.toLowerCase().includes(query) ||
                 (s.npsn || '').toLowerCase().includes(query) ||
                 (s.principal || '').toLowerCase().includes(query)
             );
-            targetSchools.forEach(school => {
-                if (!school.assessments) school.assessments = {};
-                if (!school.assessments[indId]) school.assessments[indId] = { status: 0, note: '' };
-                school.assessments[indId].status = targetChecked ? 100 : 0;
-            });
-            saveData();
-            renderAll();
-            showToast(`Semua sekolah pada indikator ini ${targetChecked ? 'ditandai tercapai' : 'dibatalkan'}.`, 'success');
+
+            thead.innerHTML = `
+                <tr>
+                    <th class="px-4 py-3 text-center w-12">No</th>
+                    <th class="px-4 py-3 min-w-[200px]">Nama Sekolah / NPSN</th>
+                    ${SPJ_MONTHS.map(m => `<th class="px-2 py-3 text-center w-14">${m.short}</th>`).join('')}
+                    <th class="px-3 py-3 text-center w-24">Total</th>
+                    <th class="px-3 py-3 text-center w-16">Aksi</th>
+                </tr>
+            `;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="16" class="px-5 py-8 text-center text-slate-400">Tidak ada data sekolah.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((s, idx) => {
+                const count = countSpjVerified(s);
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-3 text-center font-semibold text-slate-500">${idx + 1}</td>
+                        <td class="px-4 py-3">
+                            <div class="font-semibold text-slate-900">${escapeHtml(s.name)}</div>
+                            <div class="text-xs text-slate-500">NPSN: ${escapeHtml(s.npsn)}</div>
+                        </td>
+                        ${SPJ_MONTHS.map(m => {
+                            const val = s.spjBos ? (s.spjBos[m.num] !== undefined ? s.spjBos[m.num] : s.spjBos[String(m.num)]) : false;
+                            const checked = (val === true || val === 'true' || val === 1);
+                            return `
+                                <td class="px-2 py-3 text-center">
+                                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSpjMonth('${s.id}', ${m.num}, this.checked)" class="w-4 h-4 accent-teal-600 rounded cursor-pointer">
+                                </td>
+                            `;
+                        }).join('')}
+                        <td class="px-3 py-3 text-center font-bold text-teal-700">${count}/12</td>
+                        <td class="px-3 py-3 text-center">
+                            <button onclick="confirmDeleteSchool('${s.id}')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg" title="Hapus Sekolah"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
-        // ---------- IDENTITAS PENGAWAS ----------
+        function toggleSpjMonth(schoolId, monthNum, isChecked) {
+            const school = appData.schools.find(s => s.id === schoolId);
+            if (!school) return;
+            if (!school.spjBos) school.spjBos = {};
+            school.spjBos[monthNum] = Boolean(isChecked);
+            saveData();
+            renderSpjMatrix();
+            renderDashboard();
+        }
+
+        window.getAppDataSnapshot = function() {
+            return JSON.parse(JSON.stringify(appData));
+        };
+
+        window.applyRemoteState = function(remote) {
+            appData = {
+                supervisor: remote.supervisor || { name: '', nip: '', region: '' },
+                indicators: Array.isArray(remote.indicators) ? remote.indicators : [],
+                schools: Array.isArray(remote.schools) ? remote.schools : []
+            };
+            syncAssessments();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            renderAll();
+            const params = new URLSearchParams(window.location.search);
+            const npsnParam = params.get('npsn');
+            if (npsnParam) {
+                renderSchoolPortalByNpsn(npsnParam);
+            }
+        };
+
         function openSupervisorModal() {
-            const sup = appData.supervisor || { name: '', nip: '', region: '' };
-            document.getElementById('supervisor-name').value = sup.name || '';
-            document.getElementById('supervisor-nip').value = sup.nip || '';
-            document.getElementById('supervisor-region').value = sup.region || '';
+            const sup = appData.supervisor || {};
+            const nameEl = document.getElementById('supervisor-name');
+            const nipEl = document.getElementById('supervisor-nip');
+            const regionEl = document.getElementById('supervisor-region');
+            if (nameEl) nameEl.value = sup.name || '';
+            if (nipEl) nipEl.value = sup.nip || '';
+            if (regionEl) regionEl.value = sup.region || '';
             openModal('supervisor-modal');
         }
 
-        function saveSupervisorIdentity(e) {
+        function saveSupervisor(e) {
             e.preventDefault();
             appData.supervisor = {
-                name: document.getElementById('supervisor-name').value.trim(),
-                nip: document.getElementById('supervisor-nip').value.trim(),
-                region: document.getElementById('supervisor-region').value.trim()
+                name: (document.getElementById('supervisor-name')?.value || '').trim(),
+                nip: (document.getElementById('supervisor-nip')?.value || '').trim(),
+                region: (document.getElementById('supervisor-region')?.value || '').trim()
             };
             saveData();
             closeModal('supervisor-modal');
@@ -2036,8 +2050,116 @@
             return div.innerHTML;
         }
 
+        // ---------- MODE SEKOLAH (BAGIKAN / READ-ONLY PORTAL) ----------
+        function openSchoolShareModal() {
+            const select = document.getElementById('share-school-select');
+            if (!select) return;
+            if (!appData.schools.length) {
+                showToast('Belum ada data sekolah untuk dibagikan.', 'error');
+                return;
+            }
+            select.innerHTML = appData.schools.map(s =>
+                `<option value="${escapeHtml(s.npsn)}">${escapeHtml(s.name)} (NPSN: ${escapeHtml(s.npsn)})</option>`
+            ).join('');
+            updateShareLinkPreview();
+            openModal('share-school-modal');
+        }
+
+        function updateShareLinkPreview() {
+            const select = document.getElementById('share-school-select');
+            const input = document.getElementById('share-school-link');
+            if (!select || !input) return;
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            input.value = `${baseUrl}?npsn=${encodeURIComponent(select.value)}`;
+        }
+
+        function copyShareLink() {
+            const input = document.getElementById('share-school-link');
+            if (!input) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Link khusus sekolah berhasil disalin.', 'success');
+            } catch (e) {
+                showToast('Gagal menyalin link. Silakan salin manual.', 'error');
+            }
+        }
+
+        function previewSchoolMode() {
+            const select = document.getElementById('share-school-select');
+            if (!select) return;
+            closeModal('share-school-modal');
+            renderSchoolPortalByNpsn(select.value);
+        }
+
+        function renderSchoolPortalByNpsn(npsn) {
+            const school = appData.schools.find(s => String(s.npsn).trim() === String(npsn).trim());
+            const portal = document.getElementById('school-portal-view');
+            if (!portal) return;
+            if (!school) {
+                showToast(`Sekolah dengan NPSN "${npsn}" tidak ditemukan.`, 'error');
+                return;
+            }
+
+            const pct = calculateSchoolProgress(school);
+            const spjCount = countSpjVerified(school);
+            const sup = appData.supervisor || {};
+
+            document.getElementById('portal-school-name').textContent = school.name;
+            document.getElementById('portal-school-meta').textContent = `NPSN: ${school.npsn} • Kepala Sekolah: ${school.principal || '-'}`;
+            document.getElementById('portal-pct-ind').textContent = `${pct}%`;
+            document.getElementById('portal-spj-count').textContent = `${spjCount}/12 Bulan`;
+            document.getElementById('portal-supervisor-name').textContent = sup.name || 'Belum diatur';
+            document.getElementById('portal-supervisor-nip').textContent = sup.nip ? `NIP: ${sup.nip}` : (sup.region || '-');
+
+            const indBody = document.getElementById('portal-indicators-body');
+            indBody.innerHTML = appData.indicators.map((ind, idx) => {
+                const entry = school.assessments?.[ind.id] || { status: 0, note: '' };
+                const badge = entry.status === 100
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check"></i> Tercapai</span>`
+                    : (entry.status === 50
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Proses</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">Belum</span>`);
+                return `
+                    <tr>
+                        <td class="px-5 py-3 text-center font-semibold text-slate-500">${idx + 1}</td>
+                        <td class="px-5 py-3 font-medium text-slate-900">${escapeHtml(ind.title)}</td>
+                        <td class="px-5 py-3 text-center">${badge}</td>
+                        <td class="px-5 py-3 text-xs text-slate-600">${escapeHtml(entry.note || '-')}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const spjGrid = document.getElementById('portal-spj-grid');
+            spjGrid.innerHTML = SPJ_MONTHS.map(m => {
+                const rawVal = school.spjBos ? (school.spjBos[m.num] !== undefined ? school.spjBos[m.num] : school.spjBos[String(m.num)]) : false;
+                const ok = rawVal === true || rawVal === 'true' || rawVal === 1;
+                return `
+                    <div class="rounded-xl p-3 text-center border ${ok ? 'bg-teal-50 border-teal-200 text-teal-800' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                        <div class="text-xs font-bold">${m.short}</div>
+                        <div class="text-[11px] mt-1 font-semibold">${ok ? '<i class="fa-solid fa-circle-check text-teal-600"></i> Valid' : 'Belum'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            portal.classList.remove('hidden');
+        }
+
+        function exitSchoolMode() {
+            const portal = document.getElementById('school-portal-view');
+            if (portal) portal.classList.add('hidden');
+        }
+
         // Start App
-        window.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            const params = new URLSearchParams(window.location.search);
+            const npsnParam = params.get('npsn');
+            if (npsnParam) {
+                renderSchoolPortalByNpsn(npsnParam);
+            }
+        });
     </script>
 </body>
 </html>
