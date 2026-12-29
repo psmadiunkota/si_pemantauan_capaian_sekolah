@@ -704,7 +704,10 @@
                 </div>
                 <div class="pt-2 flex flex-col sm:flex-row gap-2">
                     <button type="button" onclick="previewSchoolMode()" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-eye"></i> Pratinjau Mode Sekolah
+                        <i class="fa-solid fa-eye"></i> Pratinjau
+                    </button>
+                    <button type="button" onclick="downloadSchoolPortalHTML()" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-arrow-down"></i> Unduh HTML Sekolah
                     </button>
                     <button type="button" onclick="closeModal('share-school-modal')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 border border-slate-200">Tutup</button>
                 </div>
@@ -959,6 +962,9 @@
         function syncAssessments() {
             if (!Array.isArray(appData.schools)) appData.schools = [];
             if (!Array.isArray(appData.indicators)) appData.indicators = [];
+            appData.indicators.forEach(ind => {
+                if (typeof ind.hidden !== 'boolean') ind.hidden = false;
+            });
             appData.schools.forEach(school => {
                 if (!school.assessments || typeof school.assessments !== 'object') {
                     school.assessments = {};
@@ -978,14 +984,19 @@
             });
         }
 
+        function getActiveIndicators() {
+            return (appData.indicators || []).filter(ind => !ind.hidden);
+        }
+
         function calculateSchoolProgress(school) {
-            if (!appData.indicators || appData.indicators.length === 0) return 0;
+            const activeIndicators = getActiveIndicators();
+            if (activeIndicators.length === 0) return 0;
             let total = 0;
-            appData.indicators.forEach(ind => {
+            activeIndicators.forEach(ind => {
                 const entry = school.assessments && school.assessments[ind.id];
                 total += entry ? (Number(entry.status) || 0) : 0;
             });
-            return Math.round(total / appData.indicators.length);
+            return Math.round(total / activeIndicators.length);
         }
 
         function countSpjVerified(school) {
@@ -1037,7 +1048,7 @@
             if (regEl) regEl.textContent = sup.region ? `Wilayah: ${sup.region}` : 'Wilayah: -';
 
             const totalSchools = appData.schools.length;
-            const totalIndicators = appData.indicators.length;
+            const totalIndicators = getActiveIndicators().length;
             let sumPct = 0;
             let completedCount = 0;
 
@@ -1092,6 +1103,7 @@
                                 </td>
                                 <td class="px-5 py-3.5 text-center">${badge}</td>
                                 <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                    <button onclick="openSchoolShareForNpsn('${escapeHtml(s.npsn)}')" class="p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition" title="Salin Link Khusus Sekolah"><i class="fa-solid fa-share-nodes"></i></button>
                                     <button onclick="openAssessmentModal('${s.id}')" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Detail / Catatan"><i class="fa-solid fa-eye"></i></button>
                                     <button onclick="confirmDeleteSchool('${s.id}')" class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus Sekolah"><i class="fa-solid fa-trash-can"></i></button>
                                 </td>
@@ -1142,8 +1154,9 @@
             const doughnutCtx = document.getElementById('doughnutChart');
             if (doughnutCtx) {
                 let done = 0, proc = 0, todo = 0;
+                const activeIndicators = getActiveIndicators();
                 appData.schools.forEach(s => {
-                    appData.indicators.forEach(ind => {
+                    activeIndicators.forEach(ind => {
                         const st = s.assessments?.[ind.id]?.status || 0;
                         if (st === 100) done++;
                         else if (st === 50) proc++;
@@ -1206,6 +1219,7 @@
             const tbody = document.getElementById('schools-matrix-body');
             if (!thead || !tbody) return;
 
+            const activeIndicators = getActiveIndicators();
             const query = (document.getElementById('search-school')?.value || '').toLowerCase();
             const filtered = appData.schools.filter(s =>
                 s.name.toLowerCase().includes(query) ||
@@ -1217,7 +1231,7 @@
                 <tr>
                     <th class="px-4 py-3 text-center w-12">No</th>
                     <th class="px-4 py-3 min-w-[200px]">Nama Sekolah / NPSN</th>
-                    ${appData.indicators.map((ind, idx) => `
+                    ${activeIndicators.map((ind, idx) => `
                         <th class="px-3 py-3 text-center min-w-[110px]">
                             <div class="text-[11px] font-bold text-slate-700 leading-tight" title="${escapeHtml(ind.title)}">${idx + 1}. ${escapeHtml(ind.title.slice(0, 22))}${ind.title.length > 22 ? '…' : ''}</div>
                         </th>
@@ -1228,7 +1242,7 @@
             `;
 
             if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="${appData.indicators.length + 4}" class="px-5 py-8 text-center text-slate-400">Tidak ada data sekolah yang sesuai.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${activeIndicators.length + 4}" class="px-5 py-8 text-center text-slate-400">Tidak ada data sekolah yang sesuai.</td></tr>`;
                 return;
             }
 
@@ -1241,7 +1255,7 @@
                             <div class="font-semibold text-slate-900">${escapeHtml(s.name)}</div>
                             <div class="text-xs text-slate-500">NPSN: ${escapeHtml(s.npsn)}</div>
                         </td>
-                        ${appData.indicators.map(ind => {
+                        ${activeIndicators.map(ind => {
                             const checked = (s.assessments?.[ind.id]?.status || 0) === 100;
                             return `
                                 <td class="px-3 py-3 text-center">
@@ -1499,12 +1513,13 @@
             document.getElementById('assessment-score-badge').textContent = `${pct}%`;
 
             const container = document.getElementById('assessment-list');
-            if (!appData.indicators.length) {
-                container.innerHTML = `<p class="text-center text-slate-400 py-8">Belum ada indikator kegiatan. Tambahkan di menu "Kelola Indikator".</p>`;
+            const activeIndicators = getActiveIndicators();
+            if (!activeIndicators.length) {
+                container.innerHTML = `<p class="text-center text-slate-400 py-8">Belum ada indikator kegiatan aktif. Tambahkan atau tampilkan kembali di menu "Kelola Indikator".</p>`;
                 return;
             }
 
-            container.innerHTML = appData.indicators.map((ind, idx) => {
+            container.innerHTML = activeIndicators.map((ind, idx) => {
                 const entry = school.assessments[ind.id] || { status: 0, note: '' };
                 return `
                     <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
@@ -1536,50 +1551,6 @@
                     </div>
                 `;
             }).join('');
-        }
-
-        function updateAssessmentStatus(indId, status) {
-            const school = appData.schools.find(s => s.id === activeAssessmentSchoolId);
-            if (!school) return;
-            if (!school.assessments[indId]) school.assessments[indId] = { status: 0, note: '' };
-            school.assessments[indId].status = status;
-            saveData();
-            renderAssessmentItems(school);
-            renderAll();
-        }
-
-        function updateAssessmentNote(indId, note) {
-            const school = appData.schools.find(s => s.id === activeAssessmentSchoolId);
-            if (!school) return;
-            if (!school.assessments[indId]) school.assessments[indId] = { status: 0, note: '' };
-            school.assessments[indId].note = note;
-            saveData();
-        }
-
-        // ---------- INDICATORS CRUD ----------
-        function renderIndicatorsTable() {
-            const tbody = document.getElementById('indicators-table-body');
-            if (!appData.indicators.length) {
-                tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-8 text-center text-slate-400">Belum ada indikator kegiatan.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = appData.indicators.map((ind, idx) => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="px-5 py-3.5 text-center font-semibold text-slate-500">${idx + 1}</td>
-                    <td class="px-5 py-3.5 font-semibold text-slate-900">${escapeHtml(ind.title)}</td>
-                    <td class="px-5 py-3.5 text-slate-500 text-xs">${escapeHtml(ind.desc || '-')}</td>
-                    <td class="px-5 py-3.5 text-center">
-                        <div class="flex items-center justify-center gap-1">
-                            <button onclick="openIndicatorModal('${ind.id}')" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button onclick="confirmDeleteIndicator('${ind.id}')" class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
         }
 
         function openIndicatorModal(indId = null) {
@@ -1642,6 +1613,51 @@
                     renderAll();
                     showToast('Indikator berhasil dihapus.', 'success');
                 }
+            );
+        }
+
+        function renderIndicatorsTable() {
+            const tbody = document.getElementById('indicators-table-body');
+            if (!tbody) return;
+            const list = appData.indicators || [];
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-8 text-center text-slate-400">Belum ada indikator kegiatan. Klik "Tambah Kegiatan Baru".</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((ind, idx) => {
+                const isHidden = Boolean(ind.hidden);
+                const statusBadge = isHidden
+                    ? `<span class="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i class="fa-solid fa-eye-slash"></i> Disembunyikan</span>`
+                    : `<span class="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check"></i> Aktif</span>`;
+                const toggleBtn = isHidden
+                    ? `<button type="button" onclick="toggleHideIndicator('${ind.id}')" class="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition" title="Kembalikan / Tampilkan Indikator"><i class="fa-solid fa-eye"></i></button>`
+                    : `<button type="button" onclick="toggleHideIndicator('${ind.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition" title="Sembunyikan Indikator"><i class="fa-solid fa-eye-slash"></i></button>`;
+                return `
+                    <tr class="hover:bg-slate-50 transition ${isHidden ? 'bg-slate-50/60 opacity-75' : ''}">
+                        <td class="px-5 py-3.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+                        <td class="px-5 py-3.5 font-medium ${isHidden ? 'text-slate-500 line-through' : 'text-slate-900'}">
+                            ${escapeHtml(ind.title)}${statusBadge}
+                        </td>
+                        <td class="px-5 py-3.5 text-slate-600 text-xs">${escapeHtml(ind.desc || '-')}</td>
+                        <td class="px-5 py-3.5 text-center whitespace-nowrap">
+                            ${toggleBtn}
+                            <button type="button" onclick="openIndicatorModal('${ind.id}')" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit Indikator"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" onclick="confirmDeleteIndicator('${ind.id}')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus Indikator"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleHideIndicator(indId) {
+            const ind = appData.indicators.find(i => i.id === indId);
+            if (!ind) return;
+            ind.hidden = !Boolean(ind.hidden);
+            saveData();
+            renderAll();
+            showToast(
+                ind.hidden ? `Indikator "${ind.title}" disembunyikan.` : `Indikator "${ind.title}" dikembalikan (aktif).`,
+                'success'
             );
         }
 
@@ -1815,7 +1831,7 @@
                     doc.text(`Tanggal Supervisi: ${school.date ? formatDateID(school.date) : '-'}`, 14, 46);
                     doc.text(`Ketercapaian     : ${pct}%   |   Tgl Cetak: ${dateStr}`, 14, 52);
 
-                    const body = appData.indicators.map((ind, idx) => {
+                    const body = getActiveIndicators().map((ind, idx) => {
                         const entry = school.assessments?.[ind.id] || { status: 0, note: '' };
                         const stText = entry.status === 100 ? 'Selesai (100%)' : (entry.status === 50 ? 'Proses (50%)' : 'Belum (0%)');
                         return [idx + 1, ind.title, stText, entry.note || '-'];
@@ -1983,7 +1999,7 @@
                 doc.text(`Tanggal Supervisi: ${school.date ? formatDateID(school.date) : '-'}`, 14, 46);
                 doc.text(`Ketercapaian     : ${pct}%`, 14, 52);
 
-                const body = appData.indicators.map((ind, idx) => {
+                const body = getActiveIndicators().map((ind, idx) => {
                     const entry = school.assessments?.[ind.id] || { status: 0, note: '' };
                     const stText = entry.status === 100 ? 'Selesai (100%)' : (entry.status === 50 ? 'Proses (50%)' : 'Belum (0%)');
                     return [idx + 1, ind.title, stText, entry.note || '-'];
@@ -2061,6 +2077,15 @@
         }
 
         // ---------- MODE SEKOLAH (BAGIKAN / READ-ONLY PORTAL) ----------
+        function openSchoolShareForNpsn(npsn) {
+            openSchoolShareModal();
+            const select = document.getElementById('share-school-select');
+            if (select) {
+                select.value = npsn;
+                updateShareLinkPreview();
+            }
+        }
+
         function openSchoolShareModal() {
             const select = document.getElementById('share-school-select');
             if (!select) return;
@@ -2103,12 +2128,108 @@
             renderSchoolPortalByNpsn(select.value);
         }
 
-        function renderSchoolPortalByNpsn(npsn) {
+        function downloadSchoolPortalHTML() {
+            const select = document.getElementById('share-school-select');
+            if (!select) return;
+            const npsn = select.value;
             const school = appData.schools.find(s => String(s.npsn).trim() === String(npsn).trim());
+            if (!school) {
+                showToast('Sekolah tidak ditemukan.', 'error');
+                return;
+            }
+
+            const pct = calculateSchoolProgress(school);
+            const spjCount = countSpjVerified(school);
+            const sup = appData.supervisor || {};
+
+            const indicatorsRows = getActiveIndicators().map((ind, idx) => {
+                const entry = school.assessments?.[ind.id] || { status: 0, note: '' };
+                const badge = entry.status === 100
+                    ? `<span style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;">Tercapai</span>`
+                    : (entry.status === 50
+                        ? `<span style="background:#fffbeb;color:#b45309;border:1px solid #fde68a;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;">Proses</span>`
+                        : `<span style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;">Belum</span>`);
+                return `<tr>
+                    <td style="padding:10px 14px;text-align:center;border-bottom:1px solid #f1f5f9;">${idx + 1}</td>
+                    <td style="padding:10px 14px;font-weight:500;border-bottom:1px solid #f1f5f9;">${escapeHtml(ind.title)}</td>
+                    <td style="padding:10px 14px;text-align:center;border-bottom:1px solid #f1f5f9;">${badge}</td>
+                    <td style="padding:10px 14px;font-size:12px;color:#475569;border-bottom:1px solid #f1f5f9;">${escapeHtml(entry.note || '-')}</td>
+                </tr>`;
+            }).join('');
+
+            const spjBoxes = SPJ_MONTHS.map(m => {
+                const val = school.spjBos ? (school.spjBos[m.num] !== undefined ? school.spjBos[m.num] : school.spjBos[String(m.num)]) : false;
+                const verified = (val === true || val === 'true' || val === 1);
+                return `<div style="border-radius:12px;padding:10px;text-align:center;border:1px solid ${verified ? '#99f6e4' : '#e2e8f0'};background:${verified ? '#f0fdfa' : '#f8fafc'};color:${verified ? '#115e59' : '#94a3b8'};">
+                    <div style="font-size:12px;font-weight:700;">${m.short}</div>
+                    <div style="font-size:11px;margin-top:4px;font-weight:600;">${verified ? '✓ Verified' : 'Belum'}</div>
+                </div>`;
+            }).join('');
+
+            const htmlContent = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Pemantauan - ${escapeHtml(school.name)}</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background:#f8fafc; color:#1e293b; margin:0; padding:20px; }
+  .wrap { max-width:960px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+  .hero { background:linear-gradient(135deg,#059669,#0f766e); color:#fff; padding:24px; border-radius:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px; }
+  .spj-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:8px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { background:#f8fafc; color:#475569; text-align:left; padding:10px 14px; font-size:12px; text-transform:uppercase; border-bottom:1px solid #e2e8f0; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div style="font-size:12px;opacity:.9;margin-bottom:6px;">🔒 Portal Monitoring Sekolah (Read-Only)</div>
+      <h1 style="margin:0;font-size:24px;">${escapeHtml(school.name)}</h1>
+      <p style="margin:6px 0 0;font-size:14px;opacity:.9;">NPSN: ${escapeHtml(school.npsn)} • Kepala Sekolah: ${escapeHtml(school.principal || '-')}</p>
+    </div>
+    <div class="grid3">
+      <div class="card"><div style="font-size:12px;color:#64748b;font-weight:600;">CAPAIAN INDIKATOR</div><div style="font-size:30px;font-weight:800;margin-top:4px;">${pct}%</div></div>
+      <div class="card"><div style="font-size:12px;color:#64748b;font-weight:600;">VERIFIKASI SPJ BOS</div><div style="font-size:30px;font-weight:800;color:#0f766e;margin-top:4px;">${spjCount}/12 Bulan</div></div>
+      <div class="card"><div style="font-size:12px;color:#64748b;font-weight:600;">PENGAWAS PEMBINA</div><div style="font-size:15px;font-weight:700;margin-top:6px;">${escapeHtml(sup.name || 'Belum diatur')}</div><div style="font-size:12px;color:#64748b;">${escapeHtml(sup.nip ? 'NIP: ' + sup.nip : (sup.region || '-'))}</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:16px 18px;border-bottom:1px solid #e2e8f0;font-weight:700;">Rincian Ketercapaian Indikator Kegiatan</div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th style="width:45px;text-align:center;">No</th><th>Indikator / Kegiatan</th><th style="width:120px;text-align:center;">Status</th><th>Catatan Pengawas</th></tr></thead>
+          <tbody>${indicatorsRows}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:12px;">Status Verifikasi SPJ BOS (12 Bulan)</div>
+      <div class="spj-grid">${spjBoxes}</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `dashboard-${school.name.replace(/\s+/g, '-').toLowerCase()}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`File dashboard khusus ${school.name} berhasil diunduh.`, 'success');
+        }
+
+        function renderSchoolPortalByNpsn(npsn) {
             const portal = document.getElementById('school-portal-view');
             if (!portal) return;
+            const school = appData.schools.find(s => String(s.npsn).trim() === String(npsn).trim());
             if (!school) {
-                showToast(`Sekolah dengan NPSN "${npsn}" tidak ditemukan.`, 'error');
+                showToast(`Sekolah dengan NPSN ${npsn} tidak ditemukan.`, 'error');
                 return;
             }
 
@@ -2124,7 +2245,7 @@
             document.getElementById('portal-supervisor-nip').textContent = sup.nip ? `NIP: ${sup.nip}` : (sup.region || '-');
 
             const indBody = document.getElementById('portal-indicators-body');
-            indBody.innerHTML = appData.indicators.map((ind, idx) => {
+            indBody.innerHTML = getActiveIndicators().map((ind, idx) => {
                 const entry = school.assessments?.[ind.id] || { status: 0, note: '' };
                 const badge = entry.status === 100
                     ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check"></i> Tercapai</span>`
@@ -2142,16 +2263,31 @@
             }).join('');
 
             const spjGrid = document.getElementById('portal-spj-grid');
-            spjGrid.innerHTML = SPJ_MONTHS.map(m => {
-                const rawVal = school.spjBos ? (school.spjBos[m.num] !== undefined ? school.spjBos[m.num] : school.spjBos[String(m.num)]) : false;
-                const ok = rawVal === true || rawVal === 'true' || rawVal === 1;
-                return `
-                    <div class="rounded-xl p-3 text-center border ${ok ? 'bg-teal-50 border-teal-200 text-teal-800' : 'bg-slate-50 border-slate-200 text-slate-400'}">
-                        <div class="text-xs font-bold">${m.short}</div>
-                        <div class="text-[11px] mt-1 font-semibold">${ok ? '<i class="fa-solid fa-circle-check text-teal-600"></i> Valid' : 'Belum'}</div>
-                    </div>
-                `;
-            }).join('');
+            if (spjGrid) {
+                spjGrid.innerHTML = SPJ_MONTHS.map(m => {
+                    const val = school.spjBos ? (school.spjBos[m.num] !== undefined ? school.spjBos[m.num] : school.spjBos[String(m.num)]) : false;
+                    const verified = (val === true || val === 'true' || val === 1);
+                    return `
+                        <div class="rounded-xl p-2.5 border text-center ${verified ? 'bg-teal-50 border-teal-200 text-teal-800' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                            <div class="text-xs font-bold">${m.short}</div>
+                            <div class="mt-1 text-sm">${verified ? '<i class="fa-solid fa-circle-check text-teal-600"></i>' : '<i class="fa-regular fa-circle"></i>'}</div>
+                            <div class="text-[10px] mt-0.5 font-medium">${verified ? 'Verified' : 'Belum'}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Kunci tampilan jika diakses langsung lewat URL ?npsn=...
+            const urlParams = new URLSearchParams(window.location.search);
+            const isLockedLink = Boolean(urlParams.get('npsn'));
+            const exitBtn = portal.querySelector('button[onclick="exitSchoolMode()"]');
+            if (exitBtn) {
+                if (isLockedLink) {
+                    exitBtn.classList.add('hidden');
+                } else {
+                    exitBtn.classList.remove('hidden');
+                }
+            }
 
             portal.classList.remove('hidden');
         }
