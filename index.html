@@ -1106,8 +1106,14 @@
 
         function renderCharts() {
             if (typeof Chart === 'undefined') return;
-            const labels = appData.schools.map(s => s.name);
-            const pctData = appData.schools.map(s => calculateSchoolProgress(s));
+
+            // Urutkan sekolah untuk Grafik Ketercapaian (%) dari tertinggi ke terendah
+            const rankedProgress = appData.schools
+                .map(s => ({ name: s.name, pct: calculateSchoolProgress(s) }))
+                .sort((a, b) => b.pct - a.pct);
+
+            const labels = rankedProgress.map(item => item.name);
+            const pctData = rankedProgress.map(item => item.pct);
 
             const barCtx = document.getElementById('barChart');
             if (barCtx) {
@@ -1159,17 +1165,21 @@
                 });
             }
 
+            // Urutkan sekolah untuk Grafik Verifikasi SPJ BOS (12 Bulan) dari tertinggi ke terendah
+            const rankedSpj = appData.schools
+                .map(s => ({ name: s.name, count: countSpjVerified(s) }))
+                .sort((a, b) => b.count - a.count);
+
             const spjCtx = document.getElementById('spjBarChart');
             if (spjCtx) {
-                const spjCounts = appData.schools.map(s => countSpjVerified(s));
                 if (spjBarChartInstance) spjBarChartInstance.destroy();
                 spjBarChartInstance = new Chart(spjCtx, {
                     type: 'bar',
                     data: {
-                        labels,
+                        labels: rankedSpj.map(item => item.name),
                         datasets: [{
                             label: 'Bulan Terverifikasi',
-                            data: spjCounts,
+                            data: rankedSpj.map(item => item.count),
                             backgroundColor: '#0d9488',
                             borderRadius: 8,
                             maxBarThickness: 48
